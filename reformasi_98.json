@@ -1,0 +1,20 @@
+{
+  "judul": "Sejarah dan Dokumentasi Gerakan Reformasi Indonesia 1998",
+  "periode": "1997-1998",
+  "latar_belakang": [
+    { "aspek": "...", "deskripsi": "..." }
+  ],
+  "enam_tuntutan_reformasi": [
+    { "id": 1, "tuntutan": "...", "keterangan": "..." }
+  ],
+  "linimasa_peristiwa": [
+    { "tanggal": "1998-05-12", "peristiwa": "...", "lokasi": "...", "deskripsi": "..." }
+  ],
+  "korban_gugur_utama": [
+    { "nama": "...", "institusi": "...", "fakultas": "...", "peristiwa": "...", "tanggal_gugur": "..." }
+  ],
+  "tokoh_penting": [
+    { "nama": "...", "peran": "..." }
+  ],
+  "dampak_pasca_reformasi": ["..."]
+}

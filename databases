@@ -1,0 +1,66 @@
+-- 1. Membuat dan memilih database
+CREATE DATABASE IF NOT EXISTS db_reformasi_mahasiswa_1998 
+CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+USE db_reformasi_mahasiswa_1998;
+
+-- 2. Tabel Aksi & Organisasi Mahasiswa 1998
+CREATE TABLE IF NOT EXISTS aksi_mahasiswa (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tanggal DATE NOT NULL,
+    nama_aksi VARCHAR(200) NOT NULL,
+    elemen_mahasiswa VARCHAR(150) NOT NULL,
+    lokasi VARCHAR(150) NOT NULL,
+    deskripsi TEXT NOT NULL
+);
+
+-- 3. Tabel Enam Tuntutan Reformasi
+CREATE TABLE IF NOT EXISTS tuntutan_reformasi (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nomor_tuntutan TINYINT NOT NULL,
+    judul_tuntutan VARCHAR(255) NOT NULL,
+    penjelasan TEXT NOT NULL
+);
+
+-- 4. Tabel Mahasiswa Gugur (Pahlawan Reformasi)
+CREATE TABLE IF NOT EXISTS mahasiswa_gugur (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nama_lengkap VARCHAR(150) NOT NULL,
+    universitas VARCHAR(150) NOT NULL,
+    jurusan VARCHAR(100) NOT NULL,
+    peristiwa VARCHAR(150) NOT NULL,
+    tanggal_gugur DATE NOT NULL
+);
+
+-- 5. Tabel Data Pengguna / Aktivis (untuk fitur login/registrasi dashboard)
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    nama_lengkap VARCHAR(100) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'kontributor') DEFAULT 'kontributor',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 6. Mengisi Data Awal (INSERT)
+INSERT INTO aksi_mahasiswa (tanggal, nama_aksi, elemen_mahasiswa, lokasi, deskripsi) VALUES
+('1998-03-11', 'Mimbar Bebas dan Aksi Keprihatinan Kampus', 'Senat Mahasiswa Universitas Indonesia (SM UI)', 'Kampus UI Depok & Salemba', 'Aksi keprihatinan mahasiswa memprotes krisis moneter, KKN, dan hasil Sidang Umum MPR 1998.'),
+('1998-05-08', 'Aksi Damai Gejayan', 'Komite Perjuangan Rakyat untuk Perubahan (KPRP)', 'Jalan Gejayan, Yogyakarta', 'Demonstrasi mahasiswa lintas kampus di Yogyakarta menuntut reformasi total yang berujung bentrokan dan gugurnya Moses Gatutkaca.'),
+('1998-05-12', 'Long March Menuju Gedung DPR/MPR', 'Mahasiswa Universitas Trisakti', 'Kampus Trisakti Grogol, Jakarta Barat', 'Aksi damai mimbar bebas mahasiswa Trisakti yang dihadang aparat keamanan dan memicu Tragedi Trisakti.'),
+('1998-05-18', 'Pendudukan Gedung DPR/MPR RI', 'FKSMJ, FORKOT, KAMMI, dan Senat Mahasiswa se-Indonesia', 'Kompleks Parlemen Senayan, Jakarta', 'Puluhan ribu mahasiswa dari berbagai perguruan tinggi menduduki gedung parlemen menuntut Presiden Soeharto turun dari jabatannya.'),
+('1998-05-20', 'Aksi Sejuta Rakyat Yogyakarta', 'Aliansi Mahasiswa dan Masyarakat Yogyakarta', 'Alun-Alun Utara Keraton Yogyakarta', 'Demonstrasi damai besar-besaran yang dipimpin Sultan Hamengkubuwono X bersama mahasiswa menuntut reformasi.');
+
+INSERT INTO tuntutan_reformasi (nomor_tuntutan, judul_tuntutan, penjelasan) VALUES
+(1, 'Adili Soeharto dan kroni-kroninya', 'Menuntut proses hukum yang transparan atas dugaan penyalahgunaan kekuasaan dan kekayaan negara selama Orde Baru.'),
+(2, 'Amandemen UUD 1945', 'Melakukan perubahan konstitusi untuk membatasi masa jabatan presiden maksimal dua periode dan memperkuat demokrasi.'),
+(3, 'Otonomi daerah yang seluas-luasnya', 'Mengakhiri sentralisasi kekuasaan pemerintah pusat dan memberikan hak pengelolaan mandiri bagi pemerintah daerah.'),
+(4, 'Hapuskan Dwifungsi ABRI', 'Mengembalikan peran militer murni di bidang pertahanan dan keamanan negara tanpa keterlibatan dalam politik praktis.'),
+(5, 'Hapuskan praktik Korupsi, Kolusi, dan Nepotisme (KKN)', 'Membersihkan birokrasi pemerintahan dan BUMN dari praktik KKN.'),
+(6, 'Tegakkan supremasi hukum', 'Menjadikan hukum sebagai panglima tertinggi yang adil bagi seluruh rakyat tanpa intervensi penguasa.');
+
+INSERT INTO mahasiswa_gugur (nama_lengkap, universitas, jurusan, peristiwa, tanggal_gugur) VALUES
+('Elang Mulia Lesmana', 'Universitas Trisakti', 'Arsitektur', 'Tragedi Trisakti', '1998-05-12'),
+('Heri Hertanto', 'Universitas Trisakti', 'Teknik Mesin', 'Tragedi Trisakti', '1998-05-12'),
+('Hafidin Royan', 'Universitas Trisakti', 'Teknik Sipil', 'Tragedi Trisakti', '1998-05-12'),
+('Hendriawan Sie', 'Universitas Trisakti', 'Ekonomi Manajemen', 'Tragedi Trisakti', '1998-05-12'),
+('Moses Gatutkaca', 'Universitas Sanata Dharma', 'MIPA', 'Peristiwa Gejayan', '1998-05-08');

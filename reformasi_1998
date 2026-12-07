@@ -1,0 +1,450 @@
+<?php
+session_start();
+
+// Inisialisasi data pengguna default & data sejarah dalam session agar siap pakai tanpa database
+if (!isset($_SESSION['users'])) {
+    $_SESSION['users'] = [
+        'admin@reformasi98.id' => [
+            'nama' => 'Arsiparis Reformasi',
+            'password' => '1998',
+            'kampus' => 'Universitas Trisakti'
+        ]
+    ];
+}
+
+if (!isset($_SESSION['timeline'])) {
+    $_SESSION['timeline'] = [
+        ['tanggal' => '12 Mei 1998', 'judul' => 'Tragedi Trisakti', 'deskripsi' => 'Aksi damai mahasiswa Universitas Trisakti berujung penembakan aparat yang menewaskan 4 mahasiswa dan melukai puluhan lainnya.'],
+        ['tanggal' => '13–15 Mei 1998', 'judul' => 'Kerusuhan Mei 1998', 'deskripsi' => 'Gelombang kerusuhan massal, penjarahan, dan pembakaran terjadi di Jakarta, Solo, dan beberapa kota besar lainnya.'],
+        ['tanggal' => '18–20 Mei 1998', 'judul' => 'Pendudukan Gedung DPR/MPR', 'deskripsi' => 'Puluhan ribu mahasiswa dari berbagai perguruan tinggi se-Jabodetabek dan daerah menduduki atap dan halaman Gedung DPR/MPR Senayan.'],
+        ['tanggal' => '21 Mei 1998', 'judul' => 'Lengsernya Presiden Soeharto', 'deskripsi' => 'Pukul 09.05 WIB di Istana Merdeka, Presiden Soeharto menyatakan berhenti dari jabatannya setelah 32 tahun berkuasa, digantikan B.J. Habibie.'],
+        ['tanggal' => '11–13 November 1998', 'judul' => 'Tragedi Semanggi I', 'deskripsi' => 'Bentrokan terjadi saat mahasiswa menolak Sidang Istimewa MPR, menewaskan 17 warga sipil dan mahasiswa (termasuk Bernardus Realino Norma Irmawan).']
+    ];
+}
+
+$korban_trisakti = [
+    ['nama' => 'Elang Mulia Lesmana', 'kampus' => 'Teknik Arsitektur - Univ. Trisakti', 'status' => 'Meninggal Dunia', 'tanggal' => '12 Mei 1998', 'keterangan' => 'Tertembak di pelataran Gedung Dr. Sjarif Thajeb'],
+    ['nama' => 'Heri Hertanto', 'kampus' => 'Teknik Mesin - Univ. Trisakti', 'status' => 'Meninggal Dunia', 'tanggal' => '12 Mei 1998', 'keterangan' => 'Tertembak di bagian punggung saat menuju dalam kampus'],
+    ['nama' => 'Hafidin Royan', 'kampus' => 'Teknik Sipil - Univ. Trisakti', 'status' => 'Meninggal Dunia', 'tanggal' => '12 Mei 1998', 'keterangan' => 'Tertembak di bagian kepala saat aksi damai berlangsung'],
+    ['nama' => 'Hendriawan Sie', 'kampus' => 'Manajemen - Univ. Trisakti', 'status' => 'Meninggal Dunia', 'tanggal' => '12 Mei 1998', 'keterangan' => 'Tertembak di bagian leher dekat pintu gerbang kampus'],
+    ['nama' => 'Bernardus Realino Norma Irmawan (Wawan)', 'kampus' => 'Ekonomi - Unika Atma Jaya', 'status' => 'Meninggal Dunia', 'tanggal' => '13 November 1998', 'keterangan' => 'Gugur saat menolong korban terluka di Tragedi Semanggi I'],
+    ['nama' => '681+ Mahasiswa & Warga Sipil', 'kampus' => 'Berbagai Perguruan Tinggi', 'status' => 'Luka-Luka', 'tanggal' => 'Mei - Nov 1998', 'keterangan' => 'Luka tembak peluru karet/tajam, gas air mata, dan benturan fisik (Data TGPF & KontraS)']
+];
+
+$pesan = '';
+$tipe_pesan = '';
+
+// Proses Registrasi Akun
+if (isset($_POST['register'])) {
+    $nama = htmlspecialchars(trim($_POST['nama']));
+    $kampus = htmlspecialchars(trim($_POST['kampus']));
+    $email = htmlspecialchars(trim($_POST['email']));
+    $password = trim($_POST['password']);
+
+    if (isset($_SESSION['users'][$email])) {
+        $pesan = "Email sudah terdaftar! Silakan langsung login.";
+        $tipe_pesan = "error";
+    } else {
+        $_SESSION['users'][$email] = [
+            'nama' => $nama,
+            'kampus' => $kampus,
+            'password' => $password
+        ];
+        $pesan = "Pendaftaran berhasil! Silakan login menggunakan akun baru Anda.";
+        $tipe_pesan = "sukses";
+        http://localhost/reformasi98/reformasi98.php
+    }
+}
+
+// Proses Login
+if (isset($_POST['login'])) {
+    $email = htmlspecialchars(trim($_POST['email']));
+    $password = trim($_POST['password']);
+
+    if (isset($_SESSION['users'][$email]) && $_SESSION['users'][$email]['password'] === $password) {
+        $_SESSION['current_user'] = [
+            'email' => $email,
+            'nama' => $_SESSION['users'][$email]['nama'],
+            'kampus' => $_SESSION['users'][$email]['kampus']
+        ];
+    } else {
+        $pesan = "Email atau kata sandi salah! (Demo: admin@reformasi98.id / 1998)";
+        $tipe_pesan = "error";
+    }
+}
+
+// Proses Logout
+if (isset($_GET['logout'])) {
+    unset($_SESSION['current_user']);
+    header("Location: " . strtok($_SERVER["REQUEST_URI"], '?'));
+    exit;
+}
+
+// Proses Tambah Arsip Sejarah
+if (isset($_POST['tambah_sejarah']) && isset($_SESSION['current_user'])) {
+    $tgl = htmlspecialchars(trim($_POST['tanggal']));
+    $jdl = htmlspecialchars(trim($_POST['judul']));
+    $desk = htmlspecialchars(trim($_POST['deskripsi']));
+
+    if (!empty($tgl) && !empty($jdl) && !empty($desk)) {
+        $_SESSION['timeline'][] = [
+            'tanggal' => $tgl,
+            'judul' => $jdl,
+            'deskripsi' => $desk . " (Ditambahkan oleh: " . $_SESSION['current_user']['nama'] . ")"
+        ];
+        $pesan = "Catatan peristiwa sejarah berhasil ditambahkan ke linimasa.";
+        $tipe_pesan = "sukses";
+    }
+}
+
+$tab = isset($_GET['tab']) ? $_GET['tab'] : 'dashboard';
+$auth_mode = isset($_GET['auth']) ? $_GET['auth'] : 'login';
+$filter_status = isset($_GET['status']) ? $_GET['status'] : 'semua';
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsip Digital Mahasiswa 1998 — Dashboard Reformasi</title>
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --bg-card: #1e1e1e;
+            --bg-sidebar: #181818;
+            --accent-red: #c62828;
+            --accent-red-hover: #e53935;
+            --accent-gold: #d4af37;
+            --text-main: #f5f5f5;
+            --text-muted: #a0a0a0;
+            --border-color: #333333;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; }
+
+        /* Alert Notification */
+        .alert { padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; font-size: 0.9rem; }
+        .alert.error { background: rgba(198, 40, 40, 0.2); border: 1px solid var(--accent-red); color: #ff8a80; }
+        .alert.sukses { background: rgba(46, 125, 50, 0.2); border: 1px solid #4caf50; color: #a5d6a7; }
+
+        /* Auth Screen */
+        .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at top, #2a1010 0%, #121212 70%); }
+        .auth-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; width: 100%; max-width: 440px; padding: 32px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+        .auth-header { text-align: center; margin-bottom: 24px; }
+        .auth-header .badge { display: inline-block; background: var(--accent-red); color: #fff; font-size: 0.75rem; font-weight: bold; padding: 4px 10px; border-radius: 4px; letter-spacing: 1px; margin-bottom: 10px; }
+        .auth-header h1 { font-size: 1.5rem; margin-bottom: 6px; }
+        .auth-header p { color: var(--text-muted); font-size: 0.9rem; }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px 12px; background: #262626; border: 1px solid var(--border-color); border-radius: 6px; color: #fff; font-size: 0.95rem; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--accent-red); }
+
+        .btn { display: inline-block; width: 100%; padding: 11px; background: var(--accent-red); color: #fff; border: none; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; transition: 0.2s; }
+        .btn:hover { background: var(--accent-red-hover); }
+        .btn-sm { width: auto; padding: 7px 14px; font-size: 0.85rem; }
+        .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+        .btn-outline:hover { border-color: var(--accent-red); background: rgba(198,40,40,0.1); }
+
+        .auth-switch { text-align: center; margin-top: 18px; font-size: 0.88rem; color: var(--text-muted); }
+        .auth-switch a { color: var(--accent-gold); text-decoration: none; font-weight: 600; }
+
+        /* Dashboard Layout */
+        .app-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: var(--bg-sidebar); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; padding: 24px 16px; }
+        .brand { padding: 0 10px 20px; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; }
+        .brand h2 { font-size: 1.2rem; color: #fff; }
+        .brand span { font-size: 0.78rem; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 1px; }
+
+        .nav-menu { list-style: none; }
+        .nav-menu li { margin-bottom: 8px; }
+        .nav-menu a { display: block; padding: 11px 14px; color: var(--text-muted); text-decoration: none; border-radius: 6px; font-size: 0.93rem; transition: 0.2s; }
+        .nav-menu a:hover, .nav-menu a.active { background: rgba(198, 40, 40, 0.18); color: #fff; border-left: 3px solid var(--accent-red); }
+
+        .user-panel { background: var(--bg-card); padding: 14px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 0.85rem; }
+        .user-panel strong { display: block; color: #fff; margin-bottom: 2px; }
+        .user-panel small { display: block; color: var(--text-muted); margin-bottom: 12px; }
+
+        .main-content { flex: 1; padding: 28px 34px; overflow-y: auto; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
+        .top-bar h1 { font-size: 1.6rem; }
+        .top-bar p { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* Stat Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 28px; }
+        .stat-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; border-top: 3px solid var(--accent-red); }
+        .stat-card.gold { border-top-color: var(--accent-gold); }
+        .stat-card h3 { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; }
+        .stat-card .number { font-size: 1.9rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+        .stat-card .desc { font-size: 0.8rem; color: var(--text-muted); }
+
+        /* Panels & Tables */
+        .panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 22px; margin-bottom: 24px; }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+        .panel-header h2 { font-size: 1.15rem; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--text-muted); font-weight: 600; background: #242424; }
+        .tag { padding: 3px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 600; }
+        .tag-meninggal { background: rgba(198, 40, 40, 0.25); color: #ff8a80; border: 1px solid var(--accent-red); }
+        .tag-luka { background: rgba(212, 175, 55, 0.2); color: #ffe082; border: 1px solid var(--accent-gold); }
+
+        /* Timeline */
+        .timeline-item { border-left: 2px solid var(--accent-red); padding-left: 18px; margin-bottom: 20px; position: relative; }
+        .timeline-item::before { content: ''; width: 10px; height: 10px; background: var(--accent-gold); border-radius: 50%; position: absolute; left: -6px; top: 6px; }
+        .timeline-date { font-size: 0.82rem; color: var(--accent-gold); font-weight: bold; }
+        .timeline-title { font-size: 1.05rem; font-weight: 600; margin: 2px 0 4px; }
+        .timeline-desc { font-size: 0.9rem; color: var(--text-muted); }
+
+        /* 6 Tuntutan Reformasi List */
+        .tuntutan-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+        .tuntutan-item { background: #252525; padding: 14px; border-radius: 6px; border-left: 3px solid var(--accent-gold); font-size: 0.92rem; }
+
+        @media (max-width: 768px) {
+            .app-container { flex-direction: column; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); }
+            .main-content { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<?php if (!isset($_SESSION['current_user'])): ?>
+    <!-- HALAMAN LOGIN & DAFTAR AKUN -->
+    <div class="auth-wrapper">
+        <div class="auth-box">
+            <div class="auth-header">
+                <span class="badge">ARSIP SEJARAH INDONESIA</span>
+                <h1>Gerakan Mahasiswa 1998</h1>
+                <p>Portal Dokumentasi, Sejarah & Data Korban Reformasi</p>
+            </div>
+
+            <?php if ($pesan): ?>
+                <div class="alert <?= $tipe_pesan ?>"><?= $pesan ?></div>
+            <?php endif; ?>
+
+            <?php if ($auth_mode === 'register'): ?>
+                <form method="POST">
+                    <div class="form-group">
+                        <label>Nama Lengkap</label>
+                        <input type="text" name="nama" placeholder="Contoh: Budi Santoso" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Asal Kampus / Instansi</label>
+                        <input type="text" name="kampus" placeholder="Contoh: Universitas Indonesia" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Alamat Email</label>
+                        <input type="email" name="email" placeholder="nama@kampus.ac.id" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Kata Sandi</label>
+                        <input type="password" name="password" placeholder="Buat kata sandi" required>
+                    </div>
+                    <button type="submit" name="register" class="btn">Daftar Akun Sekarang</button>
+                </form>
+                <div class="auth-switch">
+                    Sudah punya akun? <a href="?auth=login">Masuk di sini</a>
+                </div>
+            <?php else: ?>
+                <form method="POST">
+                    <div class="form-group">
+                        <label>Alamat Email</label>
+                        <input type="email" name="email" value="admin@reformasi98.id" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Kata Sandi</label>
+                        <input type="password" name="password" value="1998" required>
+                    </div>
+                    <button type="submit" name="login" class="btn">Masuk ke Dashboard</button>
+                </form>
+                <div class="auth-switch">
+                    Belum terdaftar? <a href="?auth=register">Daftar Akun Baru</a>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+
+<?php else: ?>
+    <!-- HALAMAN UTAMA DASHBOARD -->
+    <div class="app-container">
+        <aside class="sidebar">
+            <div>
+                <div class="brand">
+                    <span>Dokumentasi 1998</span>
+                    <h2>ARUS REFORMASI</h2>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="?tab=dashboard" class="<?= $tab === 'dashboard' ? 'active' : '' ?>">Ringkasan & Statistik</a></li>
+                    <li><a href="?tab=sejarah" class="<?= $tab === 'sejarah' ? 'active' : '' ?>">Linimasa Sejarah</a></li>
+                    <li><a href="?tab=korban" class="<?= $tab === 'korban' ? 'active' : '' ?>">Data Korban & Pahlawan</a></li>
+                    <li><a href="?tab=tuntutan" class="<?= $tab === 'tuntutan' ? 'active' : '' ?>">6 Tuntutan Reformasi</a></li>
+                </ul>
+            </div>
+
+            <div class="user-panel">
+                <strong><?= $_SESSION['current_user']['nama'] ?></strong>
+                <small><?= $_SESSION['current_user']['kampus'] ?></small>
+                <a href="?logout=1" class="btn btn-sm btn-outline" style="width:100%;">Keluar (Logout)</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-bar">
+                <div>
+                    <h1>Dashboard Sejarah Mahasiswa 1998</h1>
+                    <p>Menolak lupa perjalanan demokrasi dan pengorbanan mahasiswa Indonesia.</p>
+                </div>
+                <span class="tag tag-meninggal">MEI 1998</span>
+            </div>
+
+            <?php if ($pesan): ?>
+                <div class="alert <?= $tipe_pesan ?>"><?= $pesan ?></div>
+            <?php endif; ?>
+
+            <?php if ($tab === 'dashboard'): ?>
+                <!-- KPI STATISTIK KORBAN -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Pahlawan Reformasi (Trisakti)</h3>
+                        <div class="number">4 Mahasiswa</div>
+                        <div class="desc">Gugur ditembak pada 12 Mei 1998</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Korban Meninggal (Mei '98)</h3>
+                        <div class="number">1.188 Jiwa</div>
+                        <div class="desc">Data laporan akhir TGPF (Tim Gabungan Pencari Fakta)</div>
+                    </div>
+                    <div class="stat-card gold">
+                        <h3>Korban Luka-Luka</h3>
+                        <div class="number">681+ Orang</div>
+                        <div class="desc">Mahasiswa & warga sipil (Trisakti, Mei & Semanggi)</div>
+                    </div>
+                    <div class="stat-card gold">
+                        <h3>Aktivis Diculik / Hilang</h3>
+                        <div class="number">13 Orang</div>
+                        <div class="desc">Belum kembali hingga saat ini (Catatan KontraS)</div>
+                    </div>
+                </div>
+
+                <!-- RINGKASAN LINIMASA & 6 TUNTUTAN -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Kilas Balik Peristiwa Utama</h2>
+                        <a href="?tab=sejarah" class="btn btn-sm btn-outline">Lihat Semua & Tambah Arsip</a>
+                    </div>
+                    <?php foreach (array_slice($_SESSION['timeline'], 0, 3) as $item): ?>
+                        <div class="timeline-item">
+                            <div class="timeline-date"><?= $item['tanggal'] ?></div>
+                            <div class="timeline-title"><?= $item['judul'] ?></div>
+                            <div class="timeline-desc"><?= $item['deskripsi'] ?></div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
+            <?php elseif ($tab === 'sejarah'): ?>
+                <!-- HALAMAN LINIMASA & TAMBAH CATATAN SEJARAH -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Tambah Catatan Peristiwa / Kesaksian Sejarah</h2>
+                    </div>
+                    <form method="POST">
+                        <div style="display:grid; grid-template-columns: 1fr 2fr; gap: 14px;">
+                            <div class="form-group">
+                                <label>Tanggal Peristiwa</label>
+                                <input type="text" name="tanggal" placeholder="Contoh: 19 Mei 1998" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Judul Peristiwa</label>
+                                <input type="text" name="judul" placeholder="Contoh: Aksi Sejuta Rakyat di Yogyakarta" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Deskripsi / Kronologi Singkat</label>
+                            <textarea name="deskripsi" rows="2" placeholder="Tuliskan detail peristiwa sejarah..." required></textarea>
+                        </div>
+                        <button type="submit" name="tambah_sejarah" class="btn btn-sm">Simpan ke Linimasa</button>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Kronologi Lengkap Reformasi 1998 (<?= count($_SESSION['timeline']) ?> Peristiwa)</h2>
+                    </div>
+                    <?php foreach ($_SESSION['timeline'] as $item): ?>
+                        <div class="timeline-item">
+                            <div class="timeline-date"><?= $item['tanggal'] ?></div>
+                            <div class="timeline-title"><?= $item['judul'] ?></div>
+                            <div class="timeline-desc"><?= $item['deskripsi'] ?></div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
+            <?php elseif ($tab === 'korban'): ?>
+                <!-- HALAMAN DATA KORBAN & FILTER -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Data Korban Gugur & Luka-Luka</h2>
+                        <div>
+                            <a href="?tab=korban&status=semua" class="btn btn-sm <?= $filter_status === 'semua' ? '' : 'btn-outline' ?>">Semua</a>
+                            <a href="?tab=korban&status=Meninggal Dunia" class="btn btn-sm <?= $filter_status === 'Meninggal Dunia' ? '' : 'btn-outline' ?>">Meninggal Dunia</a>
+                            <a href="?tab=korban&status=Luka-Luka" class="btn btn-sm <?= $filter_status === 'Luka-Luka' ? '' : 'btn-outline' ?>">Luka-Luka</a>
+                        </div>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nama / Kelompok</th>
+                                <th>Asal Kampus / Instansi</th>
+                                <th>Tanggal</th>
+                                <th>Status</th>
+                                <th>Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($korban_trisakti as $k): ?>
+                                <?php if ($filter_status !== 'semua' && $k['status'] !== $filter_status) continue; ?>
+                                <tr>
+                                    <td><strong><?= $k['nama'] ?></strong></td>
+                                    <td><?= $k['kampus'] ?></td>
+                                    <td><?= $k['tanggal'] ?></td>
+                                    <td>
+                                        <span class="tag <?= $k['status'] === 'Meninggal Dunia' ? 'tag-meninggal' : 'tag-luka' ?>">
+                                            <?= $k['status'] ?>
+                                        </span>
+                                    </td>
+                                    <td><?= $k['keterangan'] ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+
+            <?php elseif ($tab === 'tuntutan'): ?>
+                <!-- HALAMAN 6 TUNTUTAN REFORMASI -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>6 Agenda Tuntutan Reformasi 1998</h2>
+                    </div>
+                    <p style="color: var(--text-muted); margin-bottom: 18px; font-size: 0.92rem;">
+                        Enam poin utama yang disuarakan oleh elemen mahasiswa dan rakyat Indonesia pada Mei 1998:
+                    </p>
+                    <div class="tuntutan-list">
+                        <div class="tuntutan-item"><strong>1. Adili Soeharto dan kroni-kroninya</strong><br><span style="color:var(--text-muted); font-size:0.85rem;">Penegakan hukum atas dugaan pelanggaran HAM dan penyalahgunaan kekuasaan.</span></div>
+                        <div class="tuntutan-item"><strong>2. Amandemen UUD 1945</strong><br><span style="color:var(--text-muted); font-size:0.85rem;">Pembatasan masa jabatan presiden dan penguatan sistem demokrasi konstitusional.</span></div>
+                        <div class="tuntutan-item"><strong>3. Penghapusan Dwifungsi ABRI</strong><br><span style="color:var(--text-muted); font-size:0.85rem;">Mengembalikan peran militer murni pada pertahanan dan keamanan negara.</span></div>
+                        <div class="tuntutan-item"><strong>4. Otonomi Daerah Seluas-luasnya</strong><br><span style="color:var(--text-muted); font-size:0.85rem;">Pemerataan pembangunan dan kewenangan pengelolaan daerah di luar pusat.</span></div>
+                        <div class="tuntutan-item"><strong>5. Tegakkan Supremasi Hukum</strong><br><span style="color:var(--text-muted); font-size:0.85rem;">Peradilan yang independen dan bebas dari intervensi kekuasaan eksekutif.</span></div>
+                        <div class="tuntutan-item"><strong>6. Pemerintahan Bersih dari KKN</strong><br><span style="color:var(--text-muted); font-size:0.85rem;">Pemberantasan Korupsi, Kolusi, dan Nepotisme di seluruh lembaga negara.</span></div>
+                    </div>
+                </div>
+            <?php endif; ?>
+        </main>
+    </div>
+<?php endif; ?>
+
+</body>
+</html>

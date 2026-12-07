@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsip Digital Mahasiswa 1998 — Dashboard HTML</title>
+    <style>
+        :root {
+            --bg-dark: #111111;
+            --bg-card: #1c1c1c;
+            --bg-sidebar: #161616;
+            --accent-red: #c62828;
+            --accent-red-hover: #e53935;
+            --accent-gold: #d4af37;
+            --text-main: #f4f4f4;
+            --text-muted: #9e9e9e;
+            --border-color: #2e2e2e;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; }
+        .hidden { display: none !important; }
+
+        /* Alert */
+        .alert { padding: 11px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 0.88rem; }
+        .alert-error { background: rgba(198, 40, 40, 0.2); border: 1px solid var(--accent-red); color: #ff8a80; }
+        .alert-success { background: rgba(46, 125, 50, 0.2); border: 1px solid #4caf50; color: #a5d6a7; }
+
+        /* Auth Screen */
+        .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at top, #2b1111 0%, #111111 75%); }
+        .auth-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; width: 100%; max-width: 430px; padding: 32px; box-shadow: 0 12px 32px rgba(0,0,0,0.65); }
+        .auth-header { text-align: center; margin-bottom: 24px; }
+        .badge-top { display: inline-block; background: var(--accent-red); color: #fff; font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 4px; letter-spacing: 1px; margin-bottom: 10px; }
+        .auth-header h1 { font-size: 1.45rem; margin-bottom: 4px; }
+        .auth-header p { color: var(--text-muted); font-size: 0.88rem; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.84rem; color: var(--text-muted); margin-bottom: 6px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px 12px; background: #252525; border: 1px solid var(--border-color); border-radius: 6px; color: #fff; font-size: 0.94rem; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--accent-red); }
+
+        .btn { display: inline-block; width: 100%; padding: 11px; background: var(--accent-red); color: #fff; border: none; border-radius: 6px; font-size: 0.94rem; font-weight: 600; cursor: pointer; text-align: center; transition: 0.2s; }
+        .btn:hover { background: var(--accent-red-hover); }
+        .btn-sm { width: auto; padding: 7px 14px; font-size: 0.84rem; }
+        .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+        .btn-outline:hover, .btn-outline.active-filter { border-color: var(--accent-red); background: rgba(198,40,40,0.18); color: #fff; }
+
+        .auth-switch { text-align: center; margin-top: 18px; font-size: 0.88rem; color: var(--text-muted); }
+        .auth-switch button { background: none; border: none; color: var(--accent-gold); font-weight: 600; cursor: pointer; font-size: 0.88rem; text-decoration: underline; }
+
+        /* Dashboard Layout */
+        .app-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: var(--bg-sidebar); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; padding: 24px 16px; }
+        .brand { padding: 0 10px 20px; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; }
+        .brand span { font-size: 0.75rem; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .brand h2 { font-size: 1.2rem; color: #fff; margin-top: 2px; }
+
+        .nav-menu { list-style: none; }
+        .nav-menu li { margin-bottom: 6px; }
+        .nav-btn { width: 100%; text-align: left; background: transparent; border: none; padding: 11px 14px; color: var(--text-muted); border-radius: 6px; font-size: 0.92rem; cursor: pointer; transition: 0.2s; }
+        .nav-btn:hover, .nav-btn.active { background: rgba(198, 40, 40, 0.18); color: #fff; border-left: 3px solid var(--accent-red); font-weight: 600; }
+
+        .user-panel { background: var(--bg-card); padding: 14px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 0.85rem; }
+        .user-panel strong { display: block; color: #fff; margin-bottom: 2px; }
+        .user-panel small { display: block; color: var(--text-muted); margin-bottom: 12px; }
+
+        .main-content { flex: 1; padding: 28px 34px; overflow-y: auto; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 10px; }
+        .top-bar h1 { font-size: 1.55rem; }
+        .top-bar p { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* KPI Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; border-top: 3px solid var(--accent-red); }
+        .stat-card.gold { border-top-color: var(--accent-gold); }
+        .stat-card h3 { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
+        .stat-card .number { font-size: 1.85rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+        .stat-card .desc { font-size: 0.8rem; color: var(--text-muted); }
+
+        /* Panels */
+        .panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 22px; margin-bottom: 22px; }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+        .panel-header h2 { font-size: 1.12rem; }
+
+        /* Visual Bar Chart */
+        .bar-row { margin-bottom: 14px; }
+        .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 5px; }
+        .bar-track { width: 100%; height: 10px; background: #2a2a2a; border-radius: 5px; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--accent-red); border-radius: 5px; }
+        .bar-fill.gold { background: var(--accent-gold); }
+
+        /* Table & Controls */
+        .controls-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .search-input { padding: 7px 12px; background: #252525; border: 1px solid var(--border-color); border-radius: 6px; color: #fff; font-size: 0.85rem; min-width: 220px; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
+        th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--text-muted); font-weight: 600; background: #232323; }
+        .tag { padding: 3px 8px; border-radius: 4px; font-size: 0.76rem; font-weight: 600; display: inline-block; }
+        .tag-meninggal { background: rgba(198, 40, 40, 0.25); color: #ff8a80; border: 1px solid var(--accent-red); }
+        .tag-luka { background: rgba(212, 175, 55, 0.2); color: #ffe082; border: 1px solid var(--accent-gold); }
+
+        /* Timeline */
+        .timeline-item { border-left: 2px solid var(--accent-red); padding-left: 18px; margin-bottom: 20px; position: relative; }
+        .timeline-item::before { content: ''; width: 10px; height: 10px; background: var(--accent-gold); border-radius: 50%; position: absolute; left: -6px; top: 6px; }
+        .timeline-date { font-size: 0.82rem; color: var(--accent-gold); font-weight: 700; }
+        .timeline-title { font-size: 1.03rem; font-weight: 600; margin: 2px 0 4px; }
+        .timeline-desc { font-size: 0.89rem; color: var(--text-muted); }
+
+        /* Tuntutan Grid */
+        .tuntutan-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+        .tuntutan-item { background: #242424; padding: 15px; border-radius: 6px; border-left: 3px solid var(--accent-gold); font-size: 0.9rem; }
+
+        @media (max-width: 768px) {
+            .app-container { flex-direction: column; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); }
+            .main-content { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HALAMAN LOGIN & DAFTAR AKUN -->
+    <div id="authSection" class="auth-wrapper">
+        <div class="auth-box">
+            <div class="auth-header">
+                <span class="badge-top">ARSIP SEJARAH INDONESIA</span>
+                <h1>Gerakan Mahasiswa 1998</h1>
+                <p>Portal Dokumentasi, Sejarah & Data Korban Reformasi</p>
+            </div>
+
+            <div id="authAlert" class="alert hidden"></div>
+
+            <!-- Form Login -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Alamat Email</label>
+                    <input type="email" id="loginEmail" value="admin@reformasi98.id" required>
+                </div>
+                <div class="form-group">
+                    <label>Kata Sandi</label>
+                    <input type="password" id="loginPassword" value="1998" required>
+                </div>
+                <button type="submit" class="btn">Masuk ke Dashboard</button>
+                <div class="auth-switch">
+                    Belum memiliki akun? <button type="button" onclick="toggleAuthMode('register')">Daftar Akun Baru</button>
+                </div>
+            </form>
+
+            <!-- Form Daftar Akun -->
+            <form id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" id="regNama" placeholder="Contoh: Raka Pratama" required>
+                </div>
+                <div class="form-group">
+                    <label>Asal Kampus / Instansi</label>
+                    <input type="text" id="regKampus" placeholder="Contoh: Universitas Trisakti" required>
+                </div>
+                <div class="form-group">
+                    <label>Alamat Email</label>
+                    <input type="email" id="regEmail" placeholder="nama@kampus.ac.id" required>
+                </div>
+                <div class="form-group">
+                    <label>Kata Sandi</label>
+                    <input type="password" id="regPassword" placeholder="Buat kata sandi" required>
+                </div>
+                <button type="submit" class="btn">Daftar Akun Sekarang</button>
+                <div class="auth-switch">
+                    Sudah punya akun? <button type="button" onclick="toggleAuthMode('login')">Masuk di sini</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- HALAMAN DASHBOARD UTAMA -->
+    <div id="dashboardSection" class="app-container hidden">
+        <aside class="sidebar">
+            <div>
+                <div class="brand">
+                    <span>Dokumentasi 1998</span>
+                    <h2>ARUS REFORMASI</h2>
+                </div>
+                <ul class="nav-menu">
+                    <li><button class="nav-btn active" onclick="switchTab('tabDashboard', this)">Ringkasan & Statistik</button></li>
+                    <li><button class="nav-btn" onclick="switchTab('tabSejarah', this)">Linimasa Sejarah</button></li>
+                    <li><button class="nav-btn" onclick="switchTab('tabKorban', this)">Data Korban & Pahlawan</button></li>
+                    <li><button class="nav-btn" onclick="switchTab('tabTuntutan', this)">6 Tuntutan Reformasi</button></li>
+                </ul>
+            </div>
+
+            <div class="user-panel">
+                <strong id="displayUserName">Arsiparis Reformasi</strong>
+                <small id="displayUserCampus">Universitas Trisakti</small>
+                <button onclick="logout()" class="btn btn-sm btn-outline" style="width:100%;">Keluar (Logout)</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-bar">
+                <div>
+                    <h1>Dashboard Sejarah Mahasiswa 1998</h1>
+                    <p>Menolak lupa perjalanan demokrasi dan pengorbanan mahasiswa Indonesia.</p>
+                </div>
+                <span class="tag tag-meninggal">MEI 1998</span>
+            </div>
+
+            <!-- TAB 1: RINGKASAN & STATISTIK -->
+            <div id="tabDashboard" class="tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Pahlawan Reformasi (Trisakti)</h3>
+                        <div class="number">4 Mahasiswa</div>
+                        <div class="desc">Gugur ditembak pada 12 Mei 1998</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Korban Meninggal (Mei '98)</h3>
+                        <div class="number">1.188 Jiwa</div>
+                        <div class="desc">Laporan akhir Tim Gabungan Pencari Fakta (TGPF)</div>
+                    </div>
+                    <div class="stat-card gold">
+                        <h3>Korban Luka-Luka</h3>
+                        <div class="number">681+ Orang</div>
+                        <div class="desc">Mahasiswa & sipil (Trisakti, Mei & Semanggi I)</div>
+                    </div>
+                    <div class="stat-card gold">
+                        <h3>Aktivis Diculik / Hilang</h3>
+                        <div class="number">13 Orang</div>
+                        <div class="desc">Belum kembali hingga kini (Data KontraS)</div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Proporsi Rekapitulasi Korban Tragedi 1998</h2>
+                    </div>
+                    <div class="bar-row">
+                        <div class="bar-label"><span>Korban Meninggal Dunia (Kerusuhan Mei, Trisakti & Semanggi)</span><strong>1.209 Jiwa</strong></div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 100%;"></div></div>
+                    </div>
+                    <div class="bar-row">
+                        <div class="bar-label"><span>Korban Luka-Luka (Peluru Karet/Tajam & Benturan)</span><strong>681+ Orang</strong></div>
+                        <div class="bar-track"><div class="bar-fill gold" style="width: 58%;"></div></div>
+                    </div>
+                    <div class="bar-row">
+                        <div class="bar-label"><span>Aktivis & Mahasiswa Hilang (Penculikan 1997/1998)</span><strong>13 Orang</strong></div>
+                        <div class="bar-track"><div class="bar-fill gold" style="width: 8%;"></div></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Kilas Balik Peristiwa Utama</h2>
+                        <button class="btn btn-sm btn-outline" onclick="switchTab('tabSejarah', document.querySelectorAll('.nav-btn')[1])">Lihat Semua & Tambah Catatan</button>
+                    </div>
+                    <div id="previewTimelineContainer"></div>
+                </div>
+            </div>
+
+            <!-- TAB 2: LINIMASA SEJARAH -->
+            <div id="tabSejarah" class="tab-content hidden">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Tambah Catatan Peristiwa / Kesaksian Sejarah</h2>
+                    </div>
+                    <div id="timelineAlert" class="alert alert-success hidden"></div>
+                    <form id="addTimelineForm">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+                            <div class="form-group">
+                                <label>Tanggal Peristiwa</label>
+                                <input type="text" id="tlTanggal" placeholder="Contoh: 19 Mei 1998" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Judul Peristiwa</label>
+                                <input type="text" id="tlJudul" placeholder="Contoh: Aksi Sejuta Rakyat di Yogyakarta" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Deskripsi / Kronologi Singkat</label>
+                            <textarea id="tlDeskripsi" rows="2" placeholder="Tuliskan detail peristiwa sejarah..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-sm">Simpan ke Linimasa</button>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Kronologi Lengkap Reformasi 1998 (<span id="timelineCount">0</span> Peristiwa)</h2>
+                    </div>
+                    <div id="fullTimelineContainer"></div>
+                </div>
+            </div>
+
+            <!-- TAB 3: DATA KORBAN -->
+            <div id="tabKorban" class="tab-content hidden">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Data Korban Gugur & Luka-Luka</h2>
+                        <div class="controls-bar">
+                            <input type="text" id="searchKorban" class="search-input" placeholder="Cari nama atau kampus..." oninput="renderKorban()">
+                            <button class="btn btn-sm btn-outline active-filter" onclick="setKorbanFilter('semua', this)">Semua</button>
+                            <button class="btn btn-sm btn-outline" onclick="setKorbanFilter('Meninggal Dunia', this)">Meninggal Dunia</button>
+                            <button class="btn btn-sm btn-outline" onclick="setKorbanFilter('Luka-Luka', this)">Luka-Luka</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nama / Kelompok</th>
+                                    <th>Asal Kampus / Instansi</th>
+                                    <th>Tanggal</th>
+                                    <th>Status</th>
+                                    <th>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="korbanTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: 6 TUNTUTAN REFORMASI -->
+            <div id="tabTuntutan" class="tab-content hidden">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>6 Agenda Tuntutan Reformasi 1998</h2>
+                    </div>
+                    <p style="color: var(--text-muted); margin-bottom: 18px; font-size: 0.92rem;">
+                        Enam poin utama yang disuarakan oleh gerakan mahasiswa dan elemen rakyat Indonesia pada Mei 1998:
+                    </p>
+                    <div class="tuntutan-list">
+                        <div class="tuntutan-item"><strong>1. Adili Soeharto dan kroni-kroninya</strong><br><span style="color:var(--text-muted); font-size:0.85rem;">Penegakan hukum atas dugaan pelanggaran HAM dan penyalahgunaan kekuasaan.</span></div>
+                        <div class="tuntutan-item"><strong>2. Amandemen UUD 1945</strong><br><span style="color:var(--text-muted); font-size:0.85rem;">Pembatasan masa jabatan presiden dan penguatan sistem demokrasi konstitusional.</span></div>
+                        <div class="tuntutan-item"><strong>3. Penghapusan Dwifungsi ABRI</strong><br><span style="color:var(--text-muted); font-size:0.85rem;">Mengembalikan peran militer murni pada pertahanan dan keamanan negara.</span></div>
+                        <div class="tuntutan-item"><strong>4. Otonomi Daerah Seluas-luasnya</strong><br><span style="color:var(--text-muted); font-size:0.85rem;">Pemerataan pembangunan dan kewenangan pengelolaan daerah di luar pusat.</span></div>
+                        <div class="tuntutan-item"><strong>5. Tegakkan Supremasi Hukum</strong><br><span style="color:var(--text-muted); font-size:0.85rem;">Peradilan yang independen dan bebas dari intervensi kekuasaan eksekutif.</span></div>
+                        <div class="tuntutan-item"><strong>6. Pemerintahan Bersih dari KKN</strong><br><span style="color:var(--text-muted); font-size:0.85rem;">Pemberantasan Korupsi, Kolusi, dan Nepotisme di seluruh lembaga negara.</span></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Data Awal (Default)
+        const defaultUsers = {
+            'admin@reformasi98.id': {
+                nama: 'Arsiparis Reformasi',
+                kampus: 'Universitas Trisakti',
+                password: '1998'
+            }
+        };
+
+        const defaultTimeline = [
+            { tanggal: '12 Mei 1998', judul: 'Tragedi Trisakti', deskripsi: 'Aksi damai mahasiswa Universitas Trisakti berujung penembakan aparat yang menewaskan 4 mahasiswa dan melukai puluhan lainnya.' },
+            { tanggal: '13–15 Mei 1998', judul: 'Kerusuhan Mei 1998', deskripsi: 'Gelombang kerusuhan massal, penjarahan, dan pembakaran terjadi di Jakarta, Solo, dan beberapa kota besar lainnya.' },
+            { tanggal: '18–20 Mei 1998', judul: 'Pendudukan Gedung DPR/MPR', deskripsi: 'Puluhan ribu mahasiswa dari berbagai perguruan tinggi se-Jabodetabek dan daerah menduduki atap dan halaman Gedung DPR/MPR Senayan.' },
+            { tanggal: '21 Mei 1998', judul: 'Lengsernya Presiden Soeharto', deskripsi: 'Pukul 09.05 WIB di Istana Merdeka, Presiden Soeharto menyatakan berhenti dari jabatannya setelah 32 tahun berkuasa, digantikan B.J. Habibie.' },
+            { tanggal: '11–13 November 1998', judul: 'Tragedi Semanggi I', deskripsi: 'Bentrokan terjadi saat mahasiswa menolak Sidang Istimewa MPR, menewaskan 17 warga sipil dan mahasiswa (termasuk Bernardus Realino Norma Irmawan).' }
+        ];
+
+        const dataKorban = [
+            { nama: 'Elang Mulia Lesmana', kampus: 'Teknik Arsitektur - Univ. Trisakti', status: 'Meninggal Dunia', tanggal: '12 Mei 1998', keterangan: 'Tertembak di pelataran Gedung Dr. Sjarif Thajeb' },
+            { nama: 'Heri Hertanto', kampus: 'Teknik Mesin - Univ. Trisakti', status: 'Meninggal Dunia', tanggal: '12 Mei 1998', keterangan: 'Tertembak di bagian punggung saat menuju dalam kampus' },
+            { nama: 'Hafidin Royan', kampus: 'Teknik Sipil - Univ. Trisakti', status: 'Meninggal Dunia', tanggal: '12 Mei 1998', keterangan: 'Tertembak di bagian kepala saat aksi damai berlangsung' },
+            { nama: 'Hendriawan Sie', kampus: 'Manajemen - Univ. Trisakti', status: 'Meninggal Dunia', tanggal: '12 Mei 1998', keterangan: 'Tertembak di bagian leher dekat pintu gerbang kampus' },
+            { nama: 'Bernardus Realino Norma Irmawan (Wawan)', kampus: 'Ekonomi - Unika Atma Jaya', status: 'Meninggal Dunia', tanggal: '13 November 1998', keterangan: 'Gugur saat menolong korban terluka di Tragedi Semanggi I' },
+            { nama: 'Yap Yun Hap', kampus: 'Teknik Elektro - Univ. Indonesia', status: 'Meninggal Dunia', tanggal: '24 September 1999', keterangan: 'Gugur tertembak saat aksi penolakan RUU PKB (Tragedi Semanggi II)' },
+            { nama: '681+ Mahasiswa & Warga Sipil', kampus: 'Berbagai Perguruan Tinggi', status: 'Luka-Luka', tanggal: 'Mei - Nov 1998', keterangan: 'Luka tembak peluru karet/tajam, gas air mata, dan benturan fisik (Data TGPF & KontraS)' }
+        ];
+
+        // Inisialisasi LocalStorage
+        let users = JSON.parse(localStorage.getItem('ref98_users')) || defaultUsers;
+        let timeline = JSON.parse(localStorage.getItem('ref98_timeline')) || defaultTimeline;
+        let currentUser = JSON.parse(localStorage.getItem('ref98_currentUser')) || null;
+        let currentStatusFilter = 'semua';
+
+        function showAlert(elementId, message, type) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.className = `alert alert-${type}`;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 4000);
+        }
+
+        function toggleAuthMode(mode) {
+            document.getElementById('authAlert').classList.add('hidden');
+            if (mode === 'register') {
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('registerForm').classList.remove('hidden');
+            } else {
+                document.getElementById('registerForm').classList.add('hidden');
+                document.getElementById('loginForm').classList.remove('hidden');
+            }
+        }
+
+        // Handle Register
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nama = document.getElementById('regNama').value.trim();
+            const kampus = document.getElementById('regKampus').value.trim();
+            const email = document.getElementById('regEmail').value.trim().toLowerCase();
+            const password = document.getElementById('regPassword').value;
+
+            if (users[email]) {
+                showAlert('authAlert', 'Email sudah terdaftar! Silakan langsung masuk.', 'error');
+                return;
+            }
+
+            users[email] = { nama, kampus, password };
+            localStorage.setItem('ref98_users', JSON.stringify(users));
+            this.reset();
+            toggleAuthMode('login');
+            document.getElementById('loginEmail').value = email;
+            document.getElementById('loginPassword').value = '';
+            showAlert('authAlert', 'Akun berhasil didaftarkan! Silakan masuk.', 'success');
+        });
+
+        // Handle Login
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+
+            if (users[email] && users[email].password === password) {
+                currentUser = { email, ...users[email] };
+                localStorage.setItem('ref98_currentUser', JSON.stringify(currentUser));
+                initApp();
+            } else {
+                showAlert('authAlert', 'Email atau kata sandi salah! (Demo: admin@reformasi98.id / 1998)', 'error');
+            }
+        });
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('ref98_currentUser');
+            document.getElementById('dashboardSection').classList.add('hidden');
+            document.getElementById('authSection').classList.remove('hidden');
+        }
+
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+        }
+
+        function renderTimeline() {
+            const fullContainer = document.getElementById('fullTimelineContainer');
+            const previewContainer = document.getElementById('previewTimelineContainer');
+            document.getElementById('timelineCount').textContent = timeline.length;
+
+            const buildHTML = (items) => items.map(item => `
+                <div class="timeline-item">
+                    <div class="timeline-date">${item.tanggal}</div>
+                    <div class="timeline-title">${item.judul}</div>
+                    <div class="timeline-desc">${item.deskripsi}</div>
+                </div>
+            `).join('');
+
+            fullContainer.innerHTML = buildHTML(timeline);
+            previewContainer.innerHTML = buildHTML(timeline.slice(0, 3));
+        }
+
+        // Handle Tambah Sejarah
+        document.getElementById('addTimelineForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const tanggal = document.getElementById('tlTanggal').value.trim();
+            const judul = document.getElementById('tlJudul').value.trim();
+            const deskripsi = document.getElementById('tlDeskripsi').value.trim();
+
+            timeline.push({
+                tanggal,
+                judul,
+                deskripsi: `${deskripsi} (Dicatat oleh: ${currentUser.nama})`
+            });
+
+            localStorage.setItem('ref98_timeline', JSON.stringify(timeline));
+            this.reset();
+            renderTimeline();
+            showAlert('timelineAlert', 'Catatan peristiwa sejarah berhasil ditambahkan ke linimasa!', 'success');
+        });
+
+        function setKorbanFilter(status, btn) {
+            currentStatusFilter = status;
+            document.querySelectorAll('.controls-bar .btn-outline').forEach(b => b.classList.remove('active-filter'));
+            btn.classList.add('active-filter');
+            renderKorban();
+        }
+
+        function renderKorban() {
+            const keyword = document.getElementById('searchKorban').value.toLowerCase();
+            const tbody = document.getElementById('korbanTableBody');
+
+            const filtered = dataKorban.filter(item => {
+                const matchStatus = currentStatusFilter === 'semua' || item.status === currentStatusFilter;
+                const matchText = item.nama.toLowerCase().includes(keyword) || item.kampus.toLowerCase().includes(keyword);
+                return matchStatus && matchText;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Data tidak ditemukan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(k => `
+                <tr>
+                    <td><strong>${k.nama}</strong></td>
+                    <td>${k.kampus}</td>
+                    <td>${k.tanggal}</td>
+                    <td>
+                        <span class="tag ${k.status === 'Meninggal Dunia' ? 'tag-meninggal' : 'tag-luka'}">
+                            ${k.status}
+                        </span>
+                    </td>
+                    <td>${k.keterangan}</td>
+                </tr>
+            `).join('');
+        }
+
+        function initApp() {
+            if (!currentUser) return;
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.remove('hidden');
+            document.getElementById('displayUserName').textContent = currentUser.nama;
+            document.getElementById('displayUserCampus').textContent = currentUser.kampus;
+
+            renderTimeline();
+            renderKorban();
+        }
+
+        // Cek status login saat halaman dibuka
+        initApp();
+    </script>
+</body>
+</html>
